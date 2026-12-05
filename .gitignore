@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.spec
+.venv/
+build/
+dist/
+dist-installer/
+build-installer.ps1
+requirements-build.txt
+School-Game-Development-Club.iss
