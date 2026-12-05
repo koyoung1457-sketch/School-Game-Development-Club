@@ -1,63 +1,79 @@
 import pygame, sys, random
+from pathlib import Path
 
-pygame.init()
-screen = pygame.display.set_mode((0, 0))
-WIDTH, HEIGHT = screen.get_size()
-clock = pygame.time.Clock()
+BASE_DIR = Path(__file__).resolve().parent
 
-player_img = pygame.transform.scale2x(pygame.image.load("image/player.png"))
-enemy_img = pygame.transform.scale2x(pygame.image.load("image/enemy.png"))
-bg = pygame.transform.scale(pygame.image.load("image/bg.png"), (1920, 1080))
+def main(screen=None):
+    pygame.init()
+    if screen is None:
+        screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    WIDTH, HEIGHT = screen.get_size()
+    clock = pygame.time.Clock()
 
-pr, enemies, enemy_spawn_time = pygame.Rect(WIDTH // 2 - player_img.width // 2, HEIGHT - player_img.height, player_img.width, player_img.height), [[False, 0, 0] for _ in range(200)], 0
-hp = 10
+    bg_y=0
 
-def setup():
-    global pr, enemies, enemy_spawn_time, hp
-    pr = pygame.Rect(WIDTH // 2 - player_img.width // 2, HEIGHT - player_img.height, player_img.width, player_img.height)
-    enemies = [[False, 0, 0] for _ in range(100)]
-    enemy_spawn_time = 0
+    player_img = pygame.transform.scale2x(pygame.image.load(BASE_DIR / "image/player.png")).convert_alpha()
+    enemy_img = pygame.transform.scale2x(pygame.image.load(BASE_DIR / "image/enemy.png")).convert_alpha()
+    bg = pygame.transform.scale(pygame.image.load(BASE_DIR / "image/bg.png").convert(), (WIDTH, HEIGHT))
+
+    pr, enemies, enemy_spawn_time = pygame.Rect(WIDTH // 2 - player_img.width // 2, HEIGHT - player_img.height, player_img.width, player_img.height), [[False, 0, 0] for _ in range(200)], 0
     hp = 10
 
-while 1:
-    dt = clock.tick(60) / 1000
-    for event in pygame.event.get():
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE:
-                pygame.quit()
-                sys.exit()
+    def setup():
+        nonlocal pr, enemies, enemy_spawn_time, hp, bg_y
+        pr = pygame.Rect(WIDTH // 2 - player_img.width // 2, HEIGHT - player_img.height, player_img.width, player_img.height)
+        enemies = [[False, 0, 0] for _ in range(100)]
+        enemy_spawn_time = 0
+        hp = 10
+        bg_y = 0
 
-    screen.blit(bg, (0, 0))
+    running = True
+    while running:
+        dt = clock.tick(60) / 1000
+        for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
 
-    enemy_spawn_time -= dt
+        screen.blit(bg, (0, bg_y))
+        screen.blit(bg, (0, bg_y-HEIGHT))
 
-    key = pygame.key.get_pressed()
-    if key[pygame.K_RIGHT]:
-        pr.x += 10
+        enemy_spawn_time -= dt
 
-    if key[pygame.K_LEFT]:
-        pr.x -= 10
+        bg_y += dt * 300
+        if bg_y > HEIGHT:
+            bg_y = 0
 
-    for i in range(len(enemies)):
-        if enemies[i][0]:
-            enemies[i][2] += 20
-            if enemies[i][2] > HEIGHT:
-                enemies[i][0] = False
-                continue
-            if pr.colliderect(pygame.Rect(enemies[i][1], enemies[i][2], enemy_img.width, enemy_img.height)):
-                enemies[i][0] = False
-                hp -= 1
-                if hp == 0:
-                    setup()
-                    break
-            screen.blit(enemy_img, (enemies[i][1], enemies[i][2]))
-        else:
-            if enemy_spawn_time < 0:
-                enemy_spawn_time = 0.1
-                enemies[i][0] = True
-                enemies[i][1] = random.randint(0, WIDTH - enemy_img.get_width())
-                enemies[i][2] = -enemy_img.get_height()
+        key = pygame.key.get_pressed()
+        if key[pygame.K_RIGHT]:
+            pr.x += dt*600
 
-    screen.blit(player_img, pr.topleft)
+        if key[pygame.K_LEFT]:
+            pr.x -= dt*600
 
-    pygame.display.update()
+        for i in range(len(enemies)):
+            if enemies[i][0]:
+                enemies[i][2] += dt*1200
+                if enemies[i][2] > HEIGHT:
+                    enemies[i][0] = False
+                    continue
+                if pr.colliderect(pygame.Rect(enemies[i][1], enemies[i][2], enemy_img.width, enemy_img.height)):
+                    enemies[i][0] = False
+                    hp -= 1
+                    if hp == 0:
+                        setup()
+                        break
+                screen.blit(enemy_img, (enemies[i][1], enemies[i][2]))
+            else:
+                if enemy_spawn_time < 0:
+                    enemy_spawn_time = 0.1
+                    enemies[i][0] = True
+                    enemies[i][1] = random.randint(0, WIDTH - enemy_img.get_width())
+                    enemies[i][2] = -enemy_img.get_height()
+
+        screen.blit(player_img, pr.topleft)
+
+        pygame.display.update()
+
+if __name__ == "__main__":
+    main()

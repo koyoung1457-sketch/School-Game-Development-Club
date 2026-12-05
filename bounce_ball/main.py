@@ -3,11 +3,12 @@ import sys, time
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-def main():
+def main(screen=None):
     pygame.init()
 
     # 화면 크기
-    screen = pygame.display.set_mode((0, 0))
+    if screen is None:
+        screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
     WIDTH, HEIGHT = screen.get_size()
     pygame.display.set_caption("Bounce Ball")
 
@@ -218,6 +219,5 @@ def main():
 
         pygame.display.flip()
 
-    pygame.quit()
 if __name__ == "__main__":
     main()
