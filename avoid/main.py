@@ -18,6 +18,8 @@ def main(screen=None):
 
     pr, enemies, enemy_spawn_time = pygame.Rect(WIDTH // 2 - player_img.width // 2, HEIGHT - player_img.height, player_img.width, player_img.height), [[False, 0, 0] for _ in range(200)], 0
     hp = 10
+    max_hp = 10
+    hp_bar = pygame.Rect(20, 20, min(260, WIDTH - 40), 24)
 
     def setup():
         nonlocal pr, enemies, enemy_spawn_time, hp, bg_y
@@ -72,6 +74,16 @@ def main(screen=None):
                     enemies[i][2] = -enemy_img.get_height()
 
         screen.blit(player_img, pr.topleft)
+
+        pygame.draw.rect(screen, (210, 45, 55), hp_bar)
+        current_hp_width = round(hp_bar.width * max(0, min(hp, max_hp)) / max_hp)
+        if current_hp_width:
+            pygame.draw.rect(
+                screen,
+                (50, 205, 90),
+                (hp_bar.x, hp_bar.y, current_hp_width, hp_bar.height),
+            )
+        pygame.draw.rect(screen, (25, 25, 30), hp_bar, 2)
 
         pygame.display.update()
 
